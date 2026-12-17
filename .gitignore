@@ -30,3 +30,9 @@ dist-ssr
 server/.env
 server/.env.*
 !server/.env.example
+
+# Local backups and temporary pre-change files
+*.backup
+*.pre-*
+server/node
+server/server@1.0.0
