@@ -2,10 +2,14 @@ const mongoose = require('mongoose')
 
 const paymentSchema = new mongoose.Schema(
   {
+    organizationId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Organization',
+      required: true,
+    },
     paymentReference: {
       type: String,
       required: true,
-      unique: true,
       trim: true,
     },
     invoiceId: {
@@ -51,8 +55,9 @@ const paymentSchema = new mongoose.Schema(
   }
 )
 
-paymentSchema.index({ invoiceId: 1, paymentDate: -1 })
-paymentSchema.index({ customerId: 1 })
-paymentSchema.index({ status: 1 })
+paymentSchema.index({ organizationId: 1, paymentReference: 1 }, { unique: true })
+paymentSchema.index({ organizationId: 1, invoiceId: 1, paymentDate: -1 })
+paymentSchema.index({ organizationId: 1, customerId: 1 })
+paymentSchema.index({ organizationId: 1, status: 1 })
 
 module.exports = mongoose.model('Payment', paymentSchema)

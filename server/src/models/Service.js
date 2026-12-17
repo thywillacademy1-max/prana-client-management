@@ -2,10 +2,14 @@ const mongoose = require('mongoose')
 
 const serviceSchema = new mongoose.Schema(
   {
+    organizationId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Organization',
+      required: true,
+    },
     serviceCode: {
       type: String,
       required: true,
-      unique: true,
       trim: true,
     },
     serviceName: {
@@ -36,7 +40,8 @@ const serviceSchema = new mongoose.Schema(
   }
 )
 
-serviceSchema.index({ serviceName: 1 })
+serviceSchema.index({ organizationId: 1, serviceCode: 1 }, { unique: true })
+serviceSchema.index({ organizationId: 1, serviceName: 1 })
 serviceSchema.index({ status: 1 })
 
 module.exports = mongoose.model('Service', serviceSchema)

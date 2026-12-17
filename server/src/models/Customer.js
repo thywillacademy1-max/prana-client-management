@@ -2,10 +2,14 @@ const mongoose = require('mongoose')
 
 const customerSchema = new mongoose.Schema(
   {
+    organizationId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Organization',
+      required: true,
+    },
     customerCode: {
       type: String,
       required: true,
-      unique: true,
       trim: true,
     },
     facilityName: {
@@ -50,7 +54,8 @@ const customerSchema = new mongoose.Schema(
   { timestamps: true, collection: 'customers' }
 )
 
-customerSchema.index({ facilityName: 1 })
+customerSchema.index({ organizationId: 1, customerCode: 1 }, { unique: true })
+customerSchema.index({ organizationId: 1, facilityName: 1 })
 customerSchema.index({ status: 1 })
 customerSchema.index({ sourcePotentialCustomerId: 1 })
 

@@ -20,6 +20,12 @@ const routes = [
   },
 
   {
+    path: '/change-password',
+    name: 'change-password',
+    component: () => import('../views/auth/ChangePasswordView.vue'),
+  },
+
+  {
     path: '/login',
     name: 'login',
     component: () => import('../views/auth/LoginView.vue'),
@@ -92,16 +98,34 @@ const router = createRouter({
   routes,
 })
 
-router.beforeEach((to) => {
+router.beforeEach(async (to) => {
   const auth = useAuthStore()
   const publicRoutes = ['login', 'register', 'forgot-password', 'reset-password']
+
+  await auth.checkSession()
 
   if (!publicRoutes.includes(to.name) && !auth.isAuthenticated) {
     return { name: 'login' }
   }
 
-  if (to.name === 'login' && auth.isAuthenticated) {
+  if (auth.isAuthenticated && auth.user.mustChangePassword) {
+    if (to.name !== 'change-password') {
+      return { name: 'change-password' }
+    }
+  }
+
+  if (
+    auth.isAuthenticated &&
+    !auth.user.mustChangePassword &&
+    to.name === 'change-password'
+  ) {
     return { name: 'dashboard' }
+  }
+
+  if (to.name === 'login' && auth.isAuthenticated) {
+    return {
+      name: auth.user.mustChangePassword ? 'change-password' : 'dashboard',
+    }
   }
 })
 

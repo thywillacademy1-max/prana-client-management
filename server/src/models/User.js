@@ -20,10 +20,25 @@ const userSchema = new mongoose.Schema(
       required: true,
       select: false,
     },
+    accountType: {
+      type: String,
+      enum: ['PLATFORM_ADMIN', 'ORGANIZATION_USER'],
+      default: 'ORGANIZATION_USER',
+      required: true,
+    },
+    organizationId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Organization',
+      required: function () {
+        return this.accountType === 'ORGANIZATION_USER'
+      },
+    },
     roleId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Role',
-      required: true,
+      required: function () {
+        return this.accountType === 'ORGANIZATION_USER'
+      },
     },
     accountStatus: {
       type: String,
@@ -46,5 +61,7 @@ const userSchema = new mongoose.Schema(
     collection: 'users',
   }
 )
+
+userSchema.index({ organizationId: 1, accountType: 1 })
 
 module.exports = mongoose.model('User', userSchema)

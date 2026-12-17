@@ -55,7 +55,7 @@
 
           <p v-if="message" class="auth-message">{{ message }}</p>
 
-          <button class="sign-in-button" type="submit">Sign In <span>→</span></button>
+          <button class="sign-in-button" type="submit" :disabled="auth.loading">{{ auth.loading ? "Signing in..." : "Sign In" }} <span>→</span></button>
         </form>
 
         <div class="auth-divider"><span>NEW TO PRANA?</span></div>
@@ -82,14 +82,20 @@ const showPassword = ref(false)
 const rememberMe = ref(false)
 const message = ref('')
 
-function handleLogin() {
+async function handleLogin() {
   message.value = ''
+
   if (!email.value || !password.value) {
     message.value = 'Please enter your email and password.'
     return
   }
-  auth.login(email.value, rememberMe.value)
-  router.push('/')
+
+  try {
+    const user = await auth.login(email.value, password.value, rememberMe.value)
+    await router.replace(user.mustChangePassword ? '/change-password' : '/')
+  } catch (error) {
+    message.value = error.message || 'Unable to sign in. Please try again.'
+  }
 }
 </script>
 

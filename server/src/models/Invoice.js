@@ -19,10 +19,14 @@ const invoiceLineItemSchema = new mongoose.Schema(
 
 const invoiceSchema = new mongoose.Schema(
   {
+    organizationId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Organization',
+      required: true,
+    },
     invoiceNumber: {
       type: String,
       required: true,
-      unique: true,
       trim: true,
     },
     customerId: {
@@ -88,8 +92,9 @@ const invoiceSchema = new mongoose.Schema(
   }
 )
 
-invoiceSchema.index({ customerId: 1, issueDate: -1 })
-invoiceSchema.index({ contractId: 1 })
-invoiceSchema.index({ status: 1, dueDate: 1 })
+invoiceSchema.index({ organizationId: 1, invoiceNumber: 1 }, { unique: true })
+invoiceSchema.index({ organizationId: 1, customerId: 1, issueDate: -1 })
+invoiceSchema.index({ organizationId: 1, contractId: 1 })
+invoiceSchema.index({ organizationId: 1, status: 1, dueDate: 1 })
 
 module.exports = mongoose.model('Invoice', invoiceSchema)

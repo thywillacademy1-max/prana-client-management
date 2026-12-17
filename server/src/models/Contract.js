@@ -8,10 +8,14 @@ const fundingInfoSchema = new mongoose.Schema({
 }, { _id: false })
 
 const contractSchema = new mongoose.Schema({
+  organizationId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Organization',
+    required: true,
+  },
   contractNumber: {
     type: String,
     required: true,
-    unique: true,
     trim: true,
   },
   customerId: {
@@ -68,7 +72,8 @@ contractSchema.pre('validate', function () {
   }
 })
 
-contractSchema.index({ customerId: 1 })
+contractSchema.index({ organizationId: 1, contractNumber: 1 }, { unique: true })
+contractSchema.index({ organizationId: 1, customerId: 1 })
 contractSchema.index({ previousContractId: 1 })
 
 module.exports = mongoose.model('Contract', contractSchema)
